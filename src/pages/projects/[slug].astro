@@ -1,0 +1,220 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/ui/Button.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: i > 0 ? projects[i - 1] : undefined,
+      next: i < projects.length - 1 ? projects[i + 1] : undefined,
+    },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const cs = project.caseStudy;
+
+// A few repoUrl values are '#' placeholders until the code is uploaded.
+const hasRepo = project.repoUrl && project.repoUrl !== '#';
+const pct = (n: number) => (n * 100).toFixed(1);
+---
+
+<Layout title={project.title} description={project.summary}>
+  <main class="relative px-6 sm:px-10 pt-8 sm:pt-10 pb-24">
+    <div class="relative max-w-5xl lg:max-w-6xl mx-auto">
+      <a href="/projects" class="project-link">&larr; All projects</a>
+
+      <p class="kicker mt-6">{project.category} &middot; {project.period}</p>
+      <h1 class="page-heading mt-2 max-w-3xl">{project.title}</h1>
+      <p class="lead mt-4 max-w-2xl">{project.summary}</p>
+
+      {/* Mobile: image, then text, then stack card (via order-*). Desktop: text on
+          the left from the very top, with a small image + stack card on the right. */}
+      <div class="mt-8 flex flex-col gap-10 lg:mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12 lg:items-start">
+        <div class="min-w-0 space-y-10 order-2 lg:order-none">
+          {cs?.problem && (
+            <section>
+              <h2 class="detail-heading">The problem</h2>
+              <p class="mt-3 body-text max-w-2xl">{cs.problem}</p>
+            </section>
+          )}
+
+          {project.technical ? (
+            <section>
+              <h2 class="detail-heading">Technical highlights</h2>
+              <ul class="mt-4 space-y-5 max-w-2xl">
+                {project.technical.map((t) => (
+                  <li class="tech-point">
+                    <p class="tech-point-title">{t.technique}</p>
+                    <p class="mt-1 text-sm body-text">{t.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : (
+            <section>
+              <h2 class="detail-heading">What I built</h2>
+              <ul class="mt-3 space-y-2.5 body-text max-w-2xl list-disc pl-5 marker:text-accent">
+                {project.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+            </section>
+          )}
+
+          {(cs?.approach || project.pipeline) && (
+            <section>
+              <h2 class="detail-heading">How it works</h2>
+              {project.pipeline && (
+                <div class="mt-4 pipeline-chain">
+                  {project.pipeline.map((step, i) => (
+                    <Fragment>
+                      {i > 0 && <span class="pipeline-arrow" aria-hidden="true">&rsaquo;</span>}
+                      <span class={`pipeline-step${i === project.pipeline!.length - 1 ? ' pipeline-step--final' : ''}`}>
+                        {step}
+                      </span>
+                    </Fragment>
+                  ))}
+                </div>
+              )}
+              {cs?.approach && (
+                <div class="mt-3 space-y-4 body-text max-w-2xl">
+                  {cs.approach.map((para) => <p>{para}</p>)}
+                </div>
+              )}
+            </section>
+          )}
+
+          {(cs?.results || project.modelComparison) && (
+            <section>
+              <h2 class="detail-heading">Results</h2>
+              {project.modelComparison && (
+                <div class="mt-4 flex flex-col gap-5 max-w-sm">
+                  {project.modelComparison.map((m) => (
+                    <div class="flex flex-col gap-2.5">
+                      <p class="font-mono text-[11px] text-ink-muted">{m.name}</p>
+                      <div class="model-row">
+                        <div class="model-row-label"><span>accuracy</span><span class="model-row-value">{pct(m.accuracy)}%</span></div>
+                        <div class="model-bar-track"><div class="model-bar-fill is-visible" style={`--target-width: ${pct(m.accuracy)}%`}></div></div>
+                      </div>
+                      <div class="model-row">
+                        <div class="model-row-label"><span>spam recall</span><span class="model-row-value">{pct(m.recall)}%</span></div>
+                        <div class="model-bar-track"><div class="model-bar-fill is-visible" style={`--target-width: ${pct(m.recall)}%`}></div></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {cs?.results && (
+                <ul class="mt-4 space-y-2.5 body-text max-w-2xl list-disc pl-5 marker:text-accent">
+                  {cs.results.map((r) => <li>{r}</li>)}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {cs?.learnings && (
+            <section>
+              <h2 class="detail-heading">What I learned</h2>
+              <div class="mt-3 space-y-4 body-text max-w-2xl">
+                {cs.learnings.map((l) => <p>{l}</p>)}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div class="contents lg:block lg:sticky lg:top-24 lg:space-y-5">
+        {project.image && (
+          <a
+            href={project.image}
+            target="_blank"
+            rel="noopener"
+            aria-label={`View ${project.title} image full size`}
+            class="image-frame block rounded-lg overflow-hidden bg-charcoal-800 aspect-[4/3] order-1 lg:order-none"
+          >
+            <img
+              src={project.image}
+              alt={project.title}
+              class="w-full h-full object-cover"
+              style={project.fit === 'contain' ? 'object-fit: contain; background: var(--color-charcoal-800);' : ''}
+            />
+          </a>
+        )}
+
+        <aside class="surface-card p-5 space-y-5 order-3 lg:order-none">
+          {cs?.role && (
+            <div>
+              <p class="kicker">Role</p>
+              <p class="mt-2 text-sm body-text">{cs.role}</p>
+            </div>
+          )}
+          {project.stack ? (
+            <div class="space-y-4">
+              <p class="kicker">Stack</p>
+              {project.stack.map((g) => (
+                <div>
+                  <p class="meta-text">{g.label}</p>
+                  <div class="mt-1.5 flex flex-wrap gap-2">
+                    {g.items.map((item) => <span class="tag-highlight">{item}</span>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <p class="kicker">Built with</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                {project.tech.map((t) => <span class="tag-highlight">{t}</span>)}
+              </div>
+            </div>
+          )}
+          {(project.notebookUrl || hasRepo || project.demoUrl) && (
+            <div class="flex flex-col items-start gap-2.5">
+              {project.notebookUrl && <Button href={project.notebookUrl} variant="secondary">View notebook</Button>}
+              {hasRepo && <Button href={project.repoUrl} variant={project.notebookUrl ? 'primary' : 'secondary'}>View on GitHub</Button>}
+              {project.demoUrl && <Button href={project.demoUrl} variant="primary">&#9654; Demo</Button>}
+            </div>
+          )}
+        </aside>
+        </div>
+      </div>
+
+      <nav class="mt-16 pt-6 border-t border-ink/10 flex flex-wrap justify-between gap-4" aria-label="More projects">
+        {prev ? (
+          <a href={`/projects/${prev.slug}`} class="group max-w-xs">
+            <span class="meta-text">&larr; Previous</span>
+            <span class="block mt-1 text-sm font-medium text-ink/80 group-hover:text-accent-dark transition-colors">{prev.title}</span>
+          </a>
+        ) : <span></span>}
+        {next && (
+          <a href={`/projects/${next.slug}`} class="group max-w-xs text-right ml-auto">
+            <span class="meta-text">Next &rarr;</span>
+            <span class="block mt-1 text-sm font-medium text-ink/80 group-hover:text-accent-dark transition-colors">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .detail-heading {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  .tech-point {
+    padding-left: 14px;
+    border-left: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+
+  .tech-point-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+</style>

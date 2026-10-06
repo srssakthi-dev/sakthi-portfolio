@@ -300,3 +300,129 @@ body {
   color: var(--color-accent-dark);
   font-weight: 600;
 }
+
+/* ---- Project card + project detail page pieces ----
+   Moved out of projects.astro's scoped <style> so the per-project pages
+   (/projects/[slug]) can reuse the same link, pipeline and model-bar
+   looks. Same precedent as .tag-highlight above. */
+/* The card's own repo/notebook/demo links — underlined accent text,
+   sitting below the tech tags now instead of up next to the date. */
+.project-link {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent-dark) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.project-link:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+/* Pipeline step chain — replaces the old "A → B → C" text line with
+   bordered steps and an accent chevron, final step highlighted. */
+.pipeline-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+}
+
+.pipeline-step {
+  font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(72, 64, 55, 0.16);
+  color: rgba(58, 53, 48, 0.75);
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.pipeline-step:hover {
+  border-color: rgba(72, 64, 55, 0.35);
+  color: var(--color-ink);
+}
+
+.pipeline-step--final {
+  border-color: var(--color-accent);
+  color: var(--color-accent-light);
+}
+
+.pipeline-arrow {
+  color: var(--color-accent);
+  font-size: 13px;
+}
+
+/* Model comparison bars — replaces the old plain-text accuracy line.
+   Bar fills to its real accuracy value once scrolled into view. */
+.model-row-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(58, 53, 48, 0.6);
+  margin-bottom: 5px;
+}
+
+.model-row-value {
+  color: var(--color-accent-light);
+}
+
+.model-bar-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(72, 64, 55, 0.1);
+  overflow: hidden;
+}
+
+.model-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--color-accent-dark), var(--color-accent));
+  border-radius: 3px;
+  transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.model-bar-fill.is-visible {
+  width: var(--target-width);
+}
+
+/* ---- Project card hover ----
+   A calm, normal hover: the screenshot lifts a few pixels, its shadow
+   deepens and the image eases in a touch. Hover-capable devices only
+   (so taps on phones do not leave it stuck) and off for reduced motion. */
+@media (hover: hover) {
+  .project-card .image-frame {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .project-card .image-frame img {
+    transition: transform 0.4s ease;
+  }
+
+  .project-card:hover .image-frame {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+
+  .project-card:hover .image-frame img {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card .image-frame,
+  .project-card .image-frame img {
+    transition: none;
+  }
+
+  .project-card:hover .image-frame,
+  .project-card:hover .image-frame img {
+    transform: none;
+  }
+}

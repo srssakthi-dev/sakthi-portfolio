@@ -37,9 +37,10 @@ const categories = CATEGORY_ORDER.filter((cat) => cat === 'All' || presentCatego
         {projects.map((project) => {
           const primaryHref = project.notebookUrl || project.repoUrl;
           const primaryLabel = project.notebookUrl ? 'View notebook' : 'View on GitHub';
+          const detailsHref = `/projects/${project.slug}`;
           return (
-            <div id={project.slug} class="grid grid-cols-1 sm:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-1 gap-6 sm:gap-10 lg:gap-4 items-start scroll-mt-24" data-category={project.category}>
-              <a href={primaryHref} class="image-frame block rounded-lg overflow-hidden bg-charcoal-800 aspect-[4/3]">
+            <div id={project.slug} class="project-card grid grid-cols-1 sm:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-1 gap-6 sm:gap-10 lg:gap-4 items-start scroll-mt-24" data-category={project.category}>
+              <a href={detailsHref} class="image-frame block rounded-lg overflow-hidden bg-charcoal-800 aspect-[4/3]">
                 {project.image ? (
                   <img
                     src={project.image}
@@ -56,7 +57,7 @@ const categories = CATEGORY_ORDER.filter((cat) => cat === 'All' || presentCatego
 
               <div class="surface-card p-4 sm:p-5 min-w-0">
                 <p class="meta-text">{project.category} &middot; {project.period}</p>
-                <a href={primaryHref} class="mt-2 block font-display font-semibold text-lg text-ink/90 hover:text-accent-light transition-colors">
+                <a href={detailsHref} class="mt-2 block font-display font-semibold text-lg text-ink/90 hover:text-accent-light transition-colors">
                   {project.title}
                 </a>
                 <p class="mt-2 text-sm body-text max-w-xl">{project.summary}</p>
@@ -95,8 +96,9 @@ const categories = CATEGORY_ORDER.filter((cat) => cat === 'All' || presentCatego
                   ))}
                 </div>
 
-                <div class="mt-3">
+                <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                   <a href={primaryHref} class="project-link">{primaryLabel} &rarr;</a>
+                  <a href={detailsHref} class="project-link">Project details &rarr;</a>
                 </div>
 
                 {project.demoUrl && (
@@ -164,100 +166,3 @@ const categories = CATEGORY_ORDER.filter((cat) => cat === 'All' || presentCatego
     bars.forEach((bar) => observer.observe(bar));
   }
 </script>
-
-<style>
-  /* .tag-highlight moved to global.css so the Skills page can share it
-     too — it's no longer page-scoped here. */
-
-  /* The card's own repo/notebook/demo links — underlined accent text,
-     sitting below the tech tags now instead of up next to the date. */
-  .project-link {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-accent-dark);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--color-accent-dark) 35%, transparent);
-    text-underline-offset: 3px;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
-  }
-
-  .project-link:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
-  }
-
-  /* .filter-pill itself now carries no visual rules — its look comes
-     entirely from the shared <Pill> component's .pill class in
-     global.css. It's kept purely as a hook for the filter script below
-     to query, so the two stay decoupled from styling. */
-
-  /* Pipeline step chain — replaces the old "A → B → C" text line with
-     bordered steps and an accent chevron, final step highlighted. */
-  .pipeline-chain {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-  }
-
-  .pipeline-step {
-    font-size: 11px;
-    padding: 7px 12px;
-    border-radius: 6px;
-    border: 1px solid rgba(72, 64, 55, 0.16);
-    color: rgba(58, 53, 48, 0.75);
-    white-space: nowrap;
-    transition: border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .pipeline-step:hover {
-    border-color: rgba(72, 64, 55, 0.35);
-    color: var(--color-ink);
-  }
-
-  .pipeline-step--final {
-    border-color: var(--color-accent);
-    color: var(--color-accent-light);
-  }
-
-  .pipeline-arrow {
-    color: var(--color-accent);
-    font-size: 13px;
-  }
-
-  /* Model comparison bars — replaces the old plain-text accuracy line.
-     Bar fills to its real accuracy value once scrolled into view. */
-  .model-row-label {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: rgba(58, 53, 48, 0.6);
-    margin-bottom: 5px;
-  }
-
-  .model-row-value {
-    color: var(--color-accent-light);
-  }
-
-  .model-bar-track {
-    height: 5px;
-    border-radius: 3px;
-    background: rgba(72, 64, 55, 0.1);
-    overflow: hidden;
-  }
-
-  .model-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--color-accent-dark), var(--color-accent));
-    border-radius: 3px;
-    transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .model-bar-fill.is-visible {
-    width: var(--target-width);
-  }
-</style>
